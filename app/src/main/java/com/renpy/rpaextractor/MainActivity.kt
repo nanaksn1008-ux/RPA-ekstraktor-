@@ -67,7 +67,7 @@ fun Screen() {
                 border = BorderStroke(1.dp, Color(0x33FFFFFF))
             ) {
                 Column(Modifier.padding(20.dp)) {
-                    Text("Ekstrak arsip .rpa (RPA-2.0, 3.0, 3.2). Hanya file yang bisa diterjemahkan (.rpy, .rpyc, .rpym, .rpymc) yang diekstrak.",
+                    Text("Ekstrak arsip .rpa (RPA-2.0, 3.0, 3.2). Hanya file teks yang bisa diterjemahkan (.rpy, .rpyc, .txt, .json, .csv, .xml, dll) yang diekstrak.",
                         color = Color(0xFFEDE0E6), fontSize = 16.sp)
                     Spacer(Modifier.height(12.dp))
                     PillButton("Pilih file .rpa", !running) { pickRpa.launch(arrayOf("*/*")) }

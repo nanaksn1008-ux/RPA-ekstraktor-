@@ -12,8 +12,16 @@ import java.util.zip.InflaterInputStream
 class RpaEntry(val name: String, val offset: Long, val length: Long, val prefix: ByteArray)
 
 object RpaExtractor {
-    /** Hanya ekstensi ini yang diekstrak. Ubah kalau APK translate kamu membaca ekstensi lain. */
-    val TRANSLATABLE = setOf("rpy", "rpyc", "rpym", "rpymc")
+    /** Semua file teks yang bisa diterjemahkan (script Ren'Py + data teks lain). Gambar, audio, video, font tidak ikut. */
+    val TRANSLATABLE = setOf(
+        // script Ren'Py (dialog, menu, screen, UI)
+        "rpy", "rpyc", "rpym", "rpymc",
+        // teks / data
+        "txt", "json", "csv", "tsv", "xml", "yaml", "yml", "ini", "cfg",
+        "html", "htm", "md", "srt",
+        // file terjemahan
+        "po", "pot"
+    )
 
     private fun str(o: Any?) = when (o) {
         is ByteArray -> String(o, Charsets.UTF_8)
