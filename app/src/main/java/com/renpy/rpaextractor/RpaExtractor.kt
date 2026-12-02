@@ -16,11 +16,20 @@ object RpaExtractor {
     val TRANSLATABLE = setOf(
         // script Ren'Py (dialog, menu, screen, UI)
         "rpy", "rpyc", "rpym", "rpymc",
+        // kode Python game (data quest, journal, dll sering ada di sini)
+        "py", "pyc", "pyo",
         // teks / data
         "txt", "json", "csv", "tsv", "xml", "yaml", "yml", "ini", "cfg",
         "html", "htm", "md", "srt",
         // file terjemahan
         "po", "pot"
+    )
+
+    /** Dipakai di mode "semua file": semua diekstrak kecuali media/biner ini. */
+    val MEDIA = setOf(
+        "png", "jpg", "jpeg", "webp", "gif", "bmp", "avif", "svg", "ico",
+        "ogg", "mp3", "wav", "opus", "flac", "m4a", "mid", "mp4", "webm", "ogv", "avi", "mkv", "mov", "mpg", "mpeg",
+        "ttf", "otf", "woff", "woff2", "ttc"
     )
 
     private fun str(o: Any?) = when (o) {
@@ -72,6 +81,7 @@ object RpaExtractor {
 
     fun extract(
         ctx: Context, rpaUri: Uri, outTree: Uri,
+        allFiles: Boolean,
         onLog: (String) -> Unit, onProgress: (Int, Int) -> Unit
     ): Int {
         val cr = ctx.contentResolver
@@ -83,7 +93,10 @@ object RpaExtractor {
             FileInputStream(pfd.fileDescriptor).use { fis ->
                 val ch = fis.channel
                 val all = readIndex(ch)
-                val targets = all.filter { it.name.substringAfterLast('.', "").lowercase() in TRANSLATABLE }
+                val targets = all.filter {
+                    val ext = it.name.substringAfterLast('.', "").lowercase()
+                    if (allFiles) ext !in MEDIA else ext in TRANSLATABLE
+                }
                 onLog("Total di arsip: ${all.size} file, akan diekstrak: ${targets.size} file")
 
                 for ((i, e) in targets.withIndex()) {

@@ -43,6 +43,7 @@ fun Screen() {
     var rpaUri by remember { mutableStateOf<Uri?>(null) }
     var dirUri by remember { mutableStateOf<Uri?>(null) }
     var running by remember { mutableStateOf(false) }
+    var allFiles by remember { mutableStateOf(false) }
     var progress by remember { mutableStateOf(0f) }
     val log = remember { mutableStateListOf<String>() }
 
@@ -67,20 +68,27 @@ fun Screen() {
                 border = BorderStroke(1.dp, Color(0x33FFFFFF))
             ) {
                 Column(Modifier.padding(20.dp)) {
-                    Text("Ekstrak arsip .rpa (RPA-2.0, 3.0, 3.2). Hanya file teks yang bisa diterjemahkan (.rpy, .rpyc, .txt, .json, .csv, .xml, dll) yang diekstrak.",
+                    Text("Ekstrak arsip .rpa (RPA-2.0, 3.0, 3.2). Hanya file teks/script yang bisa diterjemahkan (.rpy, .rpyc, .py, .txt, .json, dll) yang diekstrak.",
                         color = Color(0xFFEDE0E6), fontSize = 16.sp)
                     Spacer(Modifier.height(12.dp))
                     PillButton("Pilih file .rpa", !running) { pickRpa.launch(arrayOf("*/*")) }
                     Text(rpaName, color = Color(0xFFCDB9C2), modifier = Modifier.padding(vertical = 8.dp))
                     PillButton("Pilih folder tujuan", !running) { pickDir.launch(null) }
                     Text(dirName, color = Color(0xFFCDB9C2), modifier = Modifier.padding(vertical = 8.dp))
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        modifier = Modifier.padding(bottom = 8.dp)) {
+                        Switch(checked = allFiles, onCheckedChange = { allFiles = it }, enabled = !running)
+                        Text("Ekstrak semua file kecuali gambar/audio/video/font",
+                            color = Color(0xFFEDE0E6), fontSize = 14.sp,
+                            modifier = Modifier.padding(start = 12.dp))
+                    }
                     PillButton("Mulai ekstrak", !running && rpaUri != null && dirUri != null) {
                         val src = rpaUri!!; val dst = dirUri!!
                         scope.launch {
                             running = true; progress = 0f; log.clear()
                             try {
                                 val n = withContext(Dispatchers.IO) {
-                                    RpaExtractor.extract(ctx, src, dst,
+                                    RpaExtractor.extract(ctx, src, dst, allFiles,
                                         { m -> scope.launch(Dispatchers.Main) { log.add(m) } },
                                         { d, t -> progress = d.toFloat() / t })
                                 }
